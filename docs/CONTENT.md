@@ -262,6 +262,19 @@ a student will read (hepatitis, cardiovascular, antibiotic), never rare ones. A 
 in two words or more; a topic's set stays small (at most 10 parts, 4 words taken apart, 5 words to work out). The
 lists of what was kept are in `audit/word-parts/overrides.py` (the section DANIEL'S RULE).
 
+**No curiosities (Daniel, 4 Dec 2026).** "The etymology for tissue is about the French word tissue. How is that going to
+help the students? ... It's not related to science. It's not related to something that it could reuse for another word."
+An origin stays only if it leads to the biology (lacteal: milky, because the liquid holds fat droplets; capillary: a hair)
+or its root comes back in other words the students meet (gestation: gest-, carry, as in digestion and progesterone). It
+goes when it is a curiosity: a French or Old French step (tissue, goblet), a date or a person (vaccination: Jenner's cow),
+an object that needs its own story (pupil: a little doll; placenta: a flat cake), or a repeat of the parts line. 58 of the
+157 origins came off that day and 17 were shortened (`audit/word-parts/curiosities-2026-12-04.py`). Taking a PART off a word
+costs more than an origin: the part may stop being asked, the topic's questions may be reordered, or a word to work out may
+move to another keyword. Each of these changes a set's `v` and restarts the set's record. So build to a staging folder
+(`tools/build.mjs --out <folder>`) and compare every set's `v` with the published `content.js` before you build for real. A
+change only to the lines shown after the answer (`def`, `near`) keeps its record through `tools/keep-records.mjs --korean
+--etymology`.
+
 The build checks what a machine can: every part given to a word must be FOUND in its letters, left to right, each
 in one of its listed forms, with at most one shared letter at a join (haplo- + -oid); and a word is never shown as
 built from itself (vein = ven-). Passing those gates proves nothing about the etymology: letters can spell a part
@@ -275,7 +288,9 @@ by chance (the bi in recombinant). Only the dictionary check does that, and `src
   its professional term), `lit` (the parts read literally, when there are two or more), `origin` (ONE
   sentence on where the word comes from, only when the picture helps to remember it: atrium, an entrance
   hall), `src`, `nosplit: true` (its parts are shown, never asked as a split: they leave out the root that carries
-  the meaning). A keyword whose only parts are endings (-tion, -ic) gets no `parts`.
+  the meaning). A keyword whose only parts are endings (-tion, -ic) gets no `parts`. `none: true`, alone: the keyword
+  shows no etymology, but the topic's words to work out are filed under it (`kwr.<keyword>.w.<word>`), so the entry
+  stays and their ids do not move (cell, stimulus, substrate; 4 Dec 2026).
 - `MEET`: a word that is NOT a keyword, which a student can work out from the parts (hepatitis,
   cardiovascular): `w`, `parts`, `means` (plain, at most 12 words), `unit`, `src`. Common words a student
   meets when reading, never obscure ones.
