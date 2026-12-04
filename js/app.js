@@ -1088,7 +1088,7 @@
         else {
           var reflected = Number(j.reflected != null ? j.reflected : j.count) || 0, unfinished = (j.unfinishedNames || []).length || Number(j.incomplete) || 0;
           record = { has: reflected + unfinished > 0, reflected: reflected, assessments: Number(j.assessments) || reflected, teacher: !!j.teacher,
-                     practice: !!j.practice, url: newest(j.myAssessments) };
+                     practice: !!j.practice, onList: !!j.onList, url: newest(j.myAssessments) };
         }
         paintRecord();
       }).catch(function () {});
@@ -1099,6 +1099,9 @@
     if (record.why === 'not a school account') return 'Your dashboard needs your …' + T.esc(REC.domain || 'school') + ' account.';
     /* practice (the labs, and this site) shows on the dashboard before any reflection (Sept 2026) */
     if (!record.has && record.practice) return 'Your practice so far is on <a href="' + T.esc(url) + '" target="_blank" rel="noopener">your dashboard</a>. After your first assessment reflection, it also shows which command words cost you marks.';
+    /* on the class list: the dashboard is theirs from day one, with their homework and topics (2 Dec 2026, the labs script's
+       `onList`; the hub's door opens it for the same pupil). Before 4 Dec 2026 this pupil read "You do not have a dashboard yet". */
+    if (!record.has && record.onList) return 'Your homework and your topics are on <a href="' + T.esc(url) + '" target="_blank" rel="noopener">your dashboard</a>. After your first assessment reflection, it also shows which command words cost you marks.';
     if (!record.has) return 'You do not have a dashboard yet: it appears after your first assessment reflection. Until then, start with the three methods below.';
     /* straight to the Commands tab, which is the one that says which command words cost marks */
     return 'Your dashboard shows which command words cost you the most marks' +

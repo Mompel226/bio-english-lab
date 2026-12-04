@@ -18,7 +18,8 @@ window.AL_CONFIG = {
      they did on every command word and topic, so it is where a student decides what to practise
      here. The page knows who is looking from their school Google sign-in. Before offering the link
      the site asks the labs' script — the same `record` question the Biology Hub asks — whether this
-     student has reflected yet: a student who has not done a first reflection is told so, instead of
+     student has reflected yet. A student on the class list always has the page (homework, topics; the
+     answer's `onList`, 2 Dec 2026); one on no class list, with no reflection, is told so instead of
      being sent to an empty page. `url` is only the FALLBACK, as in the hub's js/local.js: every
      assessment has its own reflection copy, and the record answer carries the newest one's address
      (`myAssessments`, reflection spec §40.78), which the link follows. The same two addresses as the
