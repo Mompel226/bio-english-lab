@@ -688,7 +688,17 @@
     "resistance": ["rih-ZIS-tunss", {}],
     "survival": ["sur-VY-vul", {}],
     "adaptive": ["uh-DAP-tiv", {}],
-    "sequence": ["SEE-kwunss", {}]
+    "sequence": ["SEE-kwunss", {}],
+    "toxic": ["TOK-sik", {}],
+    "renal artery": ["REE-nul AR-tuh-ree", {}],
+    "renal vein": ["REE-nul vayn", {}],
+    "renal cortex": ["REE-nul KOR-teks", {}],
+    "renal medulla": ["REE-nul meh-DUL-uh", {}],
+    "Bowman’s capsule": ["BOH-munz KAP-syool", {}],
+    "filtration": ["fil-TRAY-shun", {}],
+    "filtrate": ["FIL-trayt", {}],
+    "dialysis": ["dy-AL-uh-sis", {}],
+    "partially permeable": ["PAR-shuh-lee PUR-mee-uh-bul", {}]
   };
   /* word: [its UK recording, its US recording, its page], each under https://dictionary.cambridge.org
      (/media/english/uk_pron/….mp3, /media/english/us_pron/….mp3, /dictionary/english/…) */
