@@ -60,14 +60,15 @@
      amber, "Spelling: <the right word>" sits beside it, and the card's line says "check the spelling". */
   function spellClear(inp) {
     inp.classList.remove('is-near');
-    var w = inp.parentNode, t = w && w.classList && w.classList.contains('gapw') ? w.querySelector('.spell') : inp.nextSibling;
+    var nx = inp.nextSibling && inp.nextSibling.classList && inp.nextSibling.classList.contains('mk') ? inp.nextSibling.nextSibling : inp.nextSibling;   /* past the ✓ ~ ✗ badge (marks.js) */
+    var w = inp.parentNode, t = w && w.classList && w.classList.contains('gapw') ? w.querySelector('.spell') : nx;
     if (t && t.classList && t.classList.contains('spell')) t.parentNode.removeChild(t);
   }
   function spellMark(inp, r) {
     spellClear(inp);
     inp.classList.add('is-near');
     var tag = h('span', 'spell', 'Spelling: <b>' + T.esc(r.to) + '</b>'), w = inp.parentNode;
-    if (w.classList && w.classList.contains('gapw')) w.appendChild(tag); else w.insertBefore(tag, inp.nextSibling);
+    if (w.classList && w.classList.contains('gapw')) w.appendChild(tag); else w.insertBefore(tag, inp.nextSibling && inp.nextSibling.classList && inp.nextSibling.classList.contains('mk') ? inp.nextSibling.nextSibling : inp.nextSibling);
     return '“' + T.esc(inp.value.trim()) + '” is accepted, but the right spelling is <b>' + T.esc(r.to) + '</b>.';
   }
 
@@ -394,7 +395,7 @@
          a list of lines). Running the second through T.tags printed the markup at the reader. */
       var why = res.ok ? (res.why || item.why || '') : (res.why || '');
       var whyHTML = res.whyHTML || '';
-      if (!res.ok && !why && !whyHTML) why = api.wholeAnswer ? 'Your answer is kept as you left it. Change only what you want, then check again.' : 'Look again at the parts marked in red, then try once more.';
+      if (!res.ok && !why && !whyHTML) why = api.wholeAnswer ? 'Your answer is kept as you left it. Change only what you want, then check again.' : 'Look again at the parts marked wrong, then try once more.';
       var sig = api.sig ? api.sig() : null;
       if (res.ok) wrongs = 0;
       else if (!wrongs || (sig != null ? sig !== lastWrong : changed)) wrongs++;   /* the same answer checked again is no new try */
@@ -995,7 +996,7 @@
         /* a slip is said even when another gap is wrong: the amber box would otherwise go unexplained */
         return { ok: !wrong, near: slips > 0,
                  say: wrong ? '✗ ' + (gaps.length - wrong) + ' of ' + gaps.length + ' right' : slips ? '✓ Correct, but check the spelling' : '✓ Correct',
-                 whyHTML: wrong ? (near.length ? 'Look again at the parts marked in red, then try once more.<br>' + near.join('<br>') : '')
+                 whyHTML: wrong ? (near.length ? 'Look again at the parts marked wrong, then try once more.<br>' + near.join('<br>') : '')
                                 : near.join('<br>') + (near.length && item.why ? '<br>' : '') + (item.why ? T.tags(item.why) : '') };
       },
       clear: function () { gaps.forEach(function (g) { g.el.classList.remove('is-right'); }); },

@@ -105,8 +105,10 @@
     return { done: Math.max(t.done, t.total ? Math.min(srv, t.total) : srv), total: t.total };
   }
   function hwPill(st) { return st ? '<span class="hwpill hwpill--' + st + '">Homework: ' + HW_WORDS[st] + '</span>' : ''; }
-  var HW_KEY = '<p class="hw__key">Your homework sets are marked: <span class="hwdot hwdot--none"></span> red, not started; ' +
-    '<span class="hwdot hwdot--partly"></span> orange, part done; <span class="hwdot hwdot--done"></span> green, done.</p>';
+  /* a key gives each dot its words, never colour words (10 Dec 2026, colour-blind pupils); with the switch "✓ ~ ✗ for colour
+     blindness" on, each dot carries ✗ ~ ✓ (labs-shared/marks/marks.js) */
+  var HW_KEY = '<p class="hw__key">Your homework sets are marked: <span class="hwdot hwdot--none"></span> not started; ' +
+    '<span class="hwdot hwdot--partly"></span> part done; <span class="hwdot hwdot--done"></span> done.</p>';
   /* Start again: only a set with something answered on this go moves on */
   function newGo(sid) {
     var r = P.sets[sid], m = META.sets[sid]; if (!r || !m) return false;
@@ -170,7 +172,7 @@
   var KIND_NAME = { kw: 'Keywords', describe: 'Describe', explain: 'Explain', plan: 'Plan', method: 'Method' };
   var KIND_BLURB = {
     kw: 'The words the mark scheme is looking for. First choose them, then write them.',
-    describe: 'Say what happens, never why. From theory: a process or a structure, step by step. From data: the trend, the numbers with units, the comparison.',
+    describe: 'Say what happens: no reasons, unless the words after Describe ask for them. From theory: a process or a structure, step by step. From data: the trend, the numbers with units, the comparison.',
     explain: 'Give the reason. From theory: each feature linked to what it does, with “so” or “because”. From data: what the data shows, then why.',
     plan: 'A short method, like a mini lab report: the independent variable and its values, the dependent variable and how you measure it, the control variables, then the steps, repeats and safety.'
   };
@@ -190,7 +192,8 @@
       var ex = h('section', 'example');
       ex.setAttribute('aria-label', 'An example');
       ex.innerHTML = '<p class="example__tag">An example \u00b7 a real exam question, answered twice</p>' +
-        '<p class="example__p">Every question on this site works like this: the question, an answer that scores little, and the same ideas written to score. <span class="waste">Red</span> is what scores nothing; <span class="example__tick">\u2713</span> is one mark.</p>';
+        '<p class="example__p">Every question on this site works like this: the question, an answer that scores little, and the same ideas written to score. <span class="waste">Red</span> is what scores nothing; <span class="example__tick">\u2713</span> is one mark.</p>' +
+        (window.CMD_DATA ? '<p class="example__p">In every question, the command word or phrase has a box around it. Press the box to see what to write.</p>' : '');
       ex.appendChild(h('p', 'hero__q', T.tags(hero.q) + ' <span class="q__marks">[' + hero.marks + ']</span><small>' + T.esc(hero.src) + '</small>'));
       var sc = h('div', 'scripts');
       sc.appendChild(script('before', hero.before));
@@ -240,7 +243,7 @@
     more.innerHTML = '<p class="explore__h">Also worth knowing</p>';
     var grid2 = h('div', 'explore__g');
     var cards = [];
-    if (META.guide) cards.push({ href: '#/commands', t: 'Every command word', b: 'State, suggest, compare, evaluate and the rest: what each one asks for, with a real example.' });
+    if (META.guide) cards.push({ href: '#/commands', t: 'Every command word and phrase', b: 'State, suggest, compare, evaluate and the rest, and the phrases that change what scores (State why …, Describe the importance of …): what each one asks for, with a real example.' });
     cards.push({ href: '#/my', t: 'My words: your flashcards', b: 'Your own list of keywords: press \uff0b beside any word on a topic\u2019s keyword list, and the words you rate in your reflections come too. Practise them as flashcards.' });
     if (META.roots) cards.push({ href: '#/roots', t: 'Etymology: word parts', b: 'cardi- means heart, hepat- means liver, -cyte means cell. Learn the parts, then work out words you have never been taught.' });
     (META.extras || []).forEach(function (x) { cards.push({ href: '#/s/' + x.set, t: x.title, b: x.blurb || '' }); });
@@ -488,7 +491,7 @@
     w.appendChild(h('header', 'uhead', '<p class="eyebrow">How to answer</p><h1 class="uhead__t">Command words</h1>'));
     /* the three that carry the marks come first, each a way into its method */
     var big = h('div', 'bigthree');
-    [['Describe', 'm.describe', 'Say what happens, never why.'], ['Explain', 'm.explain', 'Give the reason.'], ['Plan', 'm.plan', 'A short method: the variables, then the steps.']].forEach(function (x) {
+    [['Describe', 'm.describe', 'Say what happens. No reasons, unless the words after Describe ask for them.'], ['Explain', 'm.explain', 'Give the reason.'], ['Plan', 'm.plan', 'A short method: the variables, then the steps.']].forEach(function (x) {
       var a = h('a', 'bigthree__c'); a.href = '#/s/' + x[1];
       a.innerHTML = '<span class="bigthree__w">' + x[0] + '</span><span class="bigthree__b">' + T.esc(x[2]) + '</span><span class="bigthree__go">Learn the method \u2192</span>';
       big.appendChild(a);
@@ -497,6 +500,14 @@
     var rl = h('p', 'rec'); rl.id = 'recLine'; rl.hidden = true; w.appendChild(rl);
     w.appendChild(h('p', 'sec__p bigthree__h', 'The three that carry the most marks:'));
     w.appendChild(big);
+    /* the command phrases (10 Dec 2026; the audit of every 0610 paper, IGCSE/Past Papers/COMMAND-PHRASES-AUDIT.md): the words
+       after the command word can change what scores. One line a phrase, the labs' Command phrases list (labs-shared/commands/,
+       js/commands.js); a boxed phrase's card comes to #/commands/phrase-<id>, which opens its line. */
+    if (window.CMD_LIST) {
+      w.appendChild(h('h2', 'guide__h', 'Command phrases: the words after the command word'));
+      w.appendChild(h('p', 'sec__p', 'The first word can mislead: “State why” asks for a reason, and “Describe the results” wants none. Press a line to see how to write it, with a real exam question. In every question on this site, the command word or phrase has a box around it: press the box.'));
+      var cl = h('div', 'cmdphrases'); w.appendChild(cl); window.CMD_LIST(cl, open);
+    }
     w.appendChild(h('h2', 'guide__h guide__h--all', 'Every command word, in four groups. Open one for what it asks and a real example.'));
     /* the four signals, after the words: worth reading, not the first thing */
     var dec = h('section', 'dec');
@@ -1350,6 +1361,8 @@
     (META.wordsMore || []).forEach(function (x) { if (!KWX[x.id]) KWX[x.id] = { id: x.id, t: x.t, d: x.d, ko: x.ko, sup: x.sup, uid: '', n: x.tp ? String(x.tp) : '', ib: !!x.ib }; });
     /* part 2: the labs' glossary words that are no keyword, each a card of its own (meta.gloss, "g.<word>") */
     Object.keys(META.gloss || {}).forEach(function (id) { var g = META.gloss[id]; if (!KWX[id]) KWX[id] = { id: id, t: g.t, d: g.d, ko: '', sup: g.sup, uid: '', n: '', gl: true }; });
+    /* the Write-Up Lab's own keyword cards (10 Dec 2026, meta.wu): in My words only, never found by Look up a word */
+    Object.keys(META.wu || {}).forEach(function (id) { var g = META.wu[id]; if (!KWX[id]) KWX[id] = { id: id, t: g.t, d: g.d, ko: '', sup: false, uid: '', n: '', gl: true, wu: true, ib: !!g.ib }; });
     return KWX;
   }
   /* the topic to name for a keyword met in topic `here`: its card's topic, unless that comes after `here` and an earlier
@@ -1405,7 +1418,12 @@
   }
   /* over the keywords only, as the reflection matches (never the glossary's own cards) */
   function kwIndex() { if (!KWI) { var K = kwAll(); KWI = _vocabCardIndex_(Object.keys(K).filter(function (id) { return !K[id].gl; }).map(function (id) { return { id: id, en: K[id].t }; })); } return KWI; }
-  function labName(from) { var l = String(from || '').replace(/^l:/, '').replace(/-lab$/, ''); return l ? l.charAt(0).toUpperCase() + l.slice(1) + ' Lab' : 'a lab'; }
+  /* "l:gas-exchange-lab" → "Gas Exchange Lab"; the Write-Up Lab keeps its hyphen (10 Dec 2026: "Gas-exchange Lab" before) */
+  function labName(from) {
+    var l = String(from || '').replace(/^l:/, '').replace(/-lab$/, '');
+    if (!l) return 'a lab';
+    return l === 'write-up' ? 'Write-Up Lab' : l.split('-').map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join(' ') + ' Lab';
+  }
   /* the reflections' words on their cards: [[id, n|r|y, ms]], and the words with no card */
   function reflWords() {
     var out = [], none = [], wr = P.wr && P.wr.refl ? P.wr.refl : [];
@@ -1482,7 +1500,7 @@
   var LU_INDEX = null, LU_POP = null;
   /* the same words in the same order as tools/build.mjs's finder, so the page marks what the build found */
   function luIndex() {
-    if (!LU_INDEX) { var K = kwAll(); LU_INDEX = T.termIndex(Object.keys(K).map(function (id) { return { id: id, t: K[id].t }; })); }
+    if (!LU_INDEX) { var K = kwAll(); LU_INDEX = T.termIndex(Object.keys(K).filter(function (id) { return !K[id].wu; }).map(function (id) { return { id: id, t: K[id].t }; })); }
     return LU_INDEX;
   }
   function answerOf(item) {
@@ -1850,6 +1868,7 @@
     var from = cur.from === 'r' ? 'From your assessment reflection' + (cur.at ? ' (the assessment of ' + T.esc(mwDate(cur.at)) + ')' : '') + '.'
              : cur.from === 'w' ? 'You added it from a topic’s keyword list.'
              : cur.from === 'q' ? 'You added it from a question.'
+             : cur.from === 'l:write-up-lab' ? 'You marked it in the Write-Up Lab.'   /* its glossary, a keyword's meaning or a keyword card */
              : /^l:/.test(cur.from) ? 'You marked it in the ' + T.esc(labName(cur.from)) + '’s glossary.' : '';
     el.innerHTML = '<div class="mwc"><h3 class="mwc__t">' + T.esc(x.t) + (x.ko && CFG.koreanGloss !== false ? ' <span class="words__ko" lang="ko">' + T.esc(x.ko) + '</span>' : '') + '</h3>' +
       (window.Say ? window.Say.html(sayTerm(x.t)) : '') +
@@ -1958,7 +1977,7 @@
         '<button type="button" class="fc__nb" data-nav="1" aria-label="The next card, without answering this one"' + one + '>Next card →</button></div>' +
       '<div class="fc__bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
       '<div class="fc" id="fcCard" role="button" tabindex="0" aria-label="' + T.esc(sayTerm(x.t)) + ': turn the card">' +
-      '<p class="fc__topic">' + (x.n ? 'Topic ' + T.esc(x.n) : x.gl ? 'The labs’ glossary' : 'Keyword') + (x.sup ? ' · Supplement' : '') + (x.ib ? ' · beyond 0610' : '') + '</p>' +
+      '<p class="fc__topic">' + (x.n ? 'Topic ' + T.esc(x.n) : x.wu ? 'The Write-Up Lab' : x.gl ? 'The labs’ glossary' : 'Keyword') + (x.sup ? ' · Supplement' : '') + (x.ib ? ' · beyond 0610' : '') + '</p>' +
       '<p class="fc__term">' + T.esc(x.t) + '</p>' +
       (window.Say ? window.Say.html(sayTerm(x.t)) : '') +
       '<div class="fc__back" id="fcBack" hidden><p class="fc__d">' + T.esc(x.d) + '</p>' +
