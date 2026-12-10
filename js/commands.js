@@ -16,6 +16,12 @@
        question with what scored, and a way to the whole list. Its questions come from real 0610 papers; a lab's Practise
        questions are the lab's own, so a lab has no boxes (Daniel, 10 Dec 2026). Only the page's words change: no question,
        answer or fingerprint does, so no pupil's work restarts.
+     · a box goes only around the command: the command word with the words straight after it ("Explain how"), or a second
+       command word ("and explain"). Words later in the question that choose the row ("are adapted") get no box; the card's
+       title shows them, "Explain how … are adapted" (Daniel, 10 Dec 2026: "the are adapted, I don't understand why that is
+       circled … make sure that you haven't done the same mistake anywhere else");
+     · the joining words a frame asks for ("so that", "to", "because", written {…} in the list) are in colour and underlined,
+       in the frame and in the real answer, so a pupil sees the words to write (Daniel, 10 Dec 2026).
    The phrases and the words come from window.CMD_DATA (js/data/commands.js, written by copy.mjs from data.json, which
    make.mjs writes from phrases.master.json and Bio English's guide.master.json). find() below is make.mjs's rule.
    Proof: node tools/command-phrases.mjs (every engine lab and Bio English, in headless Chrome).
@@ -52,6 +58,11 @@
     '.cmd-pop p{margin:0 0 7px}',
     '.cmd-frame{background:var(--card-2,#F8FAFB);border-left:3px solid var(--amber,#9A5B00);border-radius:0 6px 6px 0;padding:5px 9px;font-size:14px}',
     '.cmd-eg{font-size:13.5px;color:var(--grey,#56636F)}',
+    /* a joining word to write: the row's colour (amber in a card), underlined, in the frame and in the real answer */
+    /* the colour is blended a little with the page's own text colour, so it stays readable (4.5 : 1) on the list's pale rows in the
+       bright version and on the dark one (a browser without color-mix keeps the first colour) */
+    '.cmd-link{color:var(--cmd-tone,var(--amber,#9A5B00));color:color-mix(in srgb,var(--cmd-tone,var(--amber,#9A5B00)) 82%,var(--ink,#16212C));',
+    '  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:650}',
     '.cmd-eg b{color:var(--ink,#16212C);font-weight:650}',
     '.cmd-eg i{font-style:italic}',
     '.cmd-pop__go{display:inline-block;margin-top:2px;font:inherit;font-size:13.5px;font-weight:650;color:var(--amber,#9A5B00);background:none;border:0;',
@@ -68,7 +79,7 @@
     '.cmd-row>summary::after{content:"+";position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:700;line-height:1;color:var(--cmd-tone)}',
     '.cmd-row[open]>summary::after{content:"−"}',
     '.cmd-row>summary:focus-visible{outline:2px solid var(--cmd-tone);outline-offset:2px}',
-    '.cmd-row__ph{font-weight:700;color:var(--cmd-tone)}',
+    '.cmd-row__ph{font-weight:700;color:var(--cmd-tone);color:color-mix(in srgb,var(--cmd-tone) 82%,var(--ink,#16212C))}',
     '.cmd-row__g{color:var(--ink,#16212C)}',
     '.cmd-row__in{padding:0 14px 10px 12px}',
     '.cmd-row__also{margin:0 0 6px;font-size:13.5px;color:var(--grey,#56636F)}',
@@ -84,28 +95,56 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var byId = {}; D.phrases.forEach(function (p) { byId[p.id] = p; });
   var groupOf = {}; (D.groups || []).forEach(function (g) { groupOf[g.id] = g; });
-  var RES = D.phrases.map(function (p) { return p.match.map(function (re) { return new RegExp('^(?:' + re + ')', 'i'); }); });
+  /* the number of the group named then in a pattern (make.mjs thenAt), found by reading it: no newer regular-expression flag */
+  function thenAt(re) {
+    var n = 0, cls = false;
+    for (var i = 0; i < re.length; i++) {
+      var c = re.charAt(i);
+      if (c === '\\') { i++; continue; }
+      if (cls) { if (c === ']') cls = false; continue; }
+      if (c === '[') { cls = true; continue; }
+      if (c !== '(') continue;
+      if (re.charAt(i + 1) !== '?') { n++; continue; }
+      if (re.charAt(i + 2) === '<' && re.charAt(i + 3) !== '=' && re.charAt(i + 3) !== '!') { n++; if (re.substr(i + 3, 5) === 'then>') return n; }
+    }
+    return -1;
+  }
+  var RES = D.phrases.map(function (p) { return p.match.map(function (re) { return { rx: new RegExp('^(?:' + re + ')', 'i'), then: thenAt(re) }; }); });
 
   /* ---------- find: make.mjs's rule. At each start of an instruction, the first phrase whose pattern matches, else a
-     single command word; each capturing group is one box: [start, end) in the text ---------- */
+     single command word. Each capturing group is one box, [start, end) in the text, except the group named then (the words
+     that choose the row, "are adapted"); said is the card's title, "Explain how … are adapted". "to" starts a command only in
+     an instruction that begins with Use or Complete ("Use the graph to describe"), never "Plan an investigation to determine" ---------- */
+  function startsIn(text) {
+    var out = [], STARTS = /(^|[.?!:][\u201d"\u2019)]*\s+|\bto\s+|,\s+)/g, m;
+    while ((m = STARTS.exec(text))) {
+      if (!m[0].length) { STARTS.lastIndex++; out.push(m.index); continue; }
+      if (/^to\s/i.test(m[0])) {
+        var open = /^(?:[\s\S]*[.?!:][\u201d"\u2019)]*\s+)?/.exec(text.slice(0, m.index))[0].length;
+        if (!/^(?:use|complete)\b/i.test(text.slice(open))) continue;
+      }
+      out.push(m.index + m[0].length);
+    }
+    return out.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+  }
   function find(text) {
-    var out = [], starts = [], STARTS = /(^|[.?!:]\s+|\bto\s+|,\s+)/g, m;
-    while ((m = STARTS.exec(text))) { starts.push(m.index + m[0].length); if (!m[0].length) STARTS.lastIndex++; }
-    starts = starts.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
-    starts.forEach(function (at) {
+    var out = [];
+    startsIn(text).forEach(function (at) {
       var rest = text.slice(at), hit = null;
       for (var i = 0; i < D.phrases.length && !hit; i++) {
         for (var j = 0; j < RES[i].length && !hit; j++) {
-          var mm = RES[i][j].exec(rest);
+          var mm = RES[i][j].rx.exec(rest);
           if (mm) {
-            var spans = [], from = 0;
+            var spans = [], from = 0, said = '', parts = 0;
             for (var g = 1; g < mm.length; g++) {
               if (!mm[g]) continue;
               var k = mm[0].toLowerCase().indexOf(mm[g].toLowerCase(), from);
               if (k < 0) continue;
-              spans.push([at + k, at + k + mm[g].length]); from = k + mm[g].length;
+              if (parts++) said += mm[0].slice(from, k).replace(/\s+/g, '') ? ' … ' : mm[0].slice(from, k);
+              said += mm[g]; from = k + mm[g].length;
+              if (g !== RES[i][j].then) spans.push([at + k, at + from]);
             }
-            if (spans.length) hit = { id: D.phrases[i].id, spans: spans };
+            if (spans.length) hit = { id: D.phrases[i].id, spans: spans, said: said };
           }
         }
       }
@@ -113,7 +152,7 @@
         var w = /^([A-Za-z]+)\b/.exec(rest);
         if (w) {
           var W = w[1].charAt(0).toUpperCase() + w[1].slice(1).toLowerCase();
-          if (D.words[W] && W !== 'Use') hit = { id: 'word:' + W, spans: [[at, at + w[1].length]] };
+          if (D.words[W] && W !== 'Use') hit = { id: 'word:' + W, spans: [[at, at + w[1].length]], said: w[1] };
         }
       }
       if (hit) out.push(hit);
@@ -152,8 +191,9 @@
         mid.splitText(b - a);
         var btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'cmd-box'; btn.setAttribute('data-cmd-id', hit.id);
+        btn.setAttribute('data-cmd-said', hit.said || mid.nodeValue);
         btn.setAttribute('aria-expanded', 'false'); btn.id = 'cmdbox-' + (++seq);
-        btn.title = 'What does “' + mid.nodeValue + '” ask for?';
+        btn.title = 'What does “' + (hit.said || mid.nodeValue) + '” ask for?';
         mid.parentNode.insertBefore(btn, mid); btn.appendChild(mid);
       });
     });
@@ -167,18 +207,21 @@
 
   /* ---------- the card a box opens ---------- */
   var pop = null, popFor = null;
+  /* {so that} in a frame or an answer: a joining word to write, in colour and underlined */
+  function linked(s) { return esc(s).replace(/\{([^{}]+)\}/g, '<span class="cmd-link">$1</span>'); }
+  function frameHtml(f) { return f ? '<p class="cmd-frame">' + linked(f) + '</p>' : ''; }
   function egHtml(eg) {
     if (!eg) return '';
-    return '<p class="cmd-eg">Real question: <i>“' + esc(eg.q) + '”</i> [' + esc(eg.m) + '] → <b>' + esc(eg.a) + '</b> (' + esc(eg.src) + ')</p>';
+    return '<p class="cmd-eg">Real question: <i>“' + esc(eg.q) + '”</i> [' + esc(eg.m) + '] → <b>' + linked(eg.a) + '</b> (' + esc(eg.src) + ')</p>';
   }
   function entryHtml(id, said) {
     if (id.indexOf('word:') === 0) {
       var W = id.slice(5), w = D.words[W] || {};
-      return '<p class="cmd-pop__t">' + esc(W) + '</p><p>' + esc(w.plain) + '</p>' + (w.frame ? '<p class="cmd-frame">' + esc(w.frame) + '</p>' : '') +
+      return '<p class="cmd-pop__t">' + esc(W) + '</p><p>' + esc(w.plain) + '</p>' + frameHtml(w.frame) +
         (w.official ? '<p class="cmd-eg">The syllabus: ' + esc(W) + ' means “' + esc(w.official) + '”.</p>' : '');
     }
     var p = byId[id];
-    return '<p class="cmd-pop__t">“' + esc(said) + '”</p><p>' + esc(p.means) + '</p>' + (p.frame ? '<p class="cmd-frame">' + esc(p.frame) + '</p>' : '') + egHtml(p.eg);
+    return '<p class="cmd-pop__t">“' + esc(said) + '”</p><p>' + esc(p.means) + '</p>' + frameHtml(p.frame) + egHtml(p.eg);
   }
   /* the card sits under its box; when the page or the labs' panel scrolls it follows the box, and it closes once the box
      has left the screen (a card that stayed would float away from what it explains) */
@@ -200,7 +243,7 @@
   function openPop(btn) {
     if (popFor === btn) { closePop(true); return; }
     closePop(false);
-    var id = btn.getAttribute('data-cmd-id'), said = btn.textContent;
+    var id = btn.getAttribute('data-cmd-id'), said = btn.getAttribute('data-cmd-said') || btn.textContent;
     pop = document.createElement('div'); pop.className = 'cmd-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'What “' + said + '” asks for');
     var isWord = id.indexOf('word:') === 0, inSite = MORE.charAt(0) === '#';
     pop.innerHTML = '<button type="button" class="cmd-pop__x" aria-label="Close">×</button>' + entryHtml(id, said) +
@@ -243,7 +286,7 @@
     return '<details class="cmd-row" id="cmd-row-' + esc(p.id) + '"><summary><span class="cmd-row__ph">' + esc(p.short) + '</span> ' +
       '<span class="cmd-row__g">→ ' + esc(p.gist) + '</span></summary><div class="cmd-row__in">' +
       (p.show !== p.short ? '<p class="cmd-row__also">Written as: ' + esc(p.show) + '</p>' : '') +
-      '<p class="cmd-row__m">' + esc(p.means) + '</p>' + (p.frame ? '<p class="cmd-frame">' + esc(p.frame) + '</p>' : '') + egHtml(p.eg) + '</div></details>';
+      '<p class="cmd-row__m">' + esc(p.means) + '</p>' + frameHtml(p.frame) + egHtml(p.eg) + '</div></details>';
   }
   function listHtml() {
     var order = D.panel || D.phrases.map(function (p) { return p.id; }), html = '';
