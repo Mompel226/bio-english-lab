@@ -21,7 +21,10 @@
        title shows them, "Explain how … are adapted" (Daniel, 10 Dec 2026: "the are adapted, I don't understand why that is
        circled … make sure that you haven't done the same mistake anywhere else");
      · the joining words a frame asks for ("so that", "to", "because", written {…} in the list) are in colour and underlined,
-       in the frame and in the real answer, so a pupil sees the words to write (Daniel, 10 Dec 2026).
+       in the frame and in the real answer, so a pupil sees the words to write (Daniel, 10 Dec 2026);
+     · the list (the labs' panel, Bio English's Command words page): a row of buttons, one for each kind of phrase, then each kind
+       as a panel of its own colour, a band with its name and its lines on its own tinted ground (Daniel, 10 Dec 2026: the sections
+       were hard to tell apart).
    The phrases and the words come from window.CMD_DATA (js/data/commands.js, written by copy.mjs from data.json, which
    make.mjs writes from phrases.master.json and Bio English's guide.master.json). find() below is make.mjs's rule.
    Proof: node tools/command-phrases.mjs (every engine lab and Bio English, in headless Chrome).
@@ -61,32 +64,68 @@
     /* a joining word to write: the row's colour (amber in a card), underlined, in the frame and in the real answer */
     /* the colour is blended a little with the page's own text colour, so it stays readable (4.5 : 1) on the list's pale rows in the
        bright version and on the dark one (a browser without color-mix keeps the first colour) */
-    '.cmd-link{color:var(--cmd-tone,var(--amber,#9A5B00));color:color-mix(in srgb,var(--cmd-tone,var(--amber,#9A5B00)) 82%,var(--ink,#16212C));',
+    '.cmd-link{color:var(--cmd-link,var(--cmd-tone,var(--amber,#9A5B00)));color:color-mix(in srgb,var(--cmd-link,var(--cmd-tone,var(--amber,#9A5B00))) 82%,var(--ink,#16212C));',
     '  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:650}',
     '.cmd-eg b{color:var(--ink,#16212C);font-weight:650}',
     '.cmd-eg i{font-style:italic}',
     '.cmd-pop__go{display:inline-block;margin-top:2px;font:inherit;font-size:13.5px;font-weight:650;color:var(--amber,#9A5B00);background:none;border:0;',
     '  padding:0;cursor:pointer;text-decoration:underline}',
     '.cmd-pop__x{position:absolute;top:4px;right:6px;font-size:18px;line-height:1;background:none;border:0;color:var(--grey,#56636F);cursor:pointer;padding:4px 6px}',
-    '.cmd-dlg .modal__box{max-width:760px}',
-    '.cmd-lead{margin:2px 0 14px;color:var(--grey,#56636F);font-size:14.5px;line-height:1.5}',
-    '.cmd-grp{margin:0 0 14px}',
-    '.cmd-grp>h3{margin:16px 0 8px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--cmd-tone)}',
-    '.cmd-row{border-left:4px solid var(--cmd-tone);background:var(--card-2,#F8FAFB);border-radius:0 8px 8px 0;margin:0 0 6px}',
-    '.cmd-row.is-lit{outline:2px solid var(--cmd-tone);outline-offset:1px}',
-    '.cmd-row>summary{list-style:none;cursor:pointer;position:relative;padding:8px 42px 8px 12px;line-height:1.45}',
+    '.cmd-dlg .modal__box{max-width:780px}',
+    '.cmd-lead{margin:2px 0 12px;color:var(--grey,#56636F);font-size:14.5px;line-height:1.5}',
+    /* the list: each kind of phrase a panel of its own colour, with its own tinted ground and a band for its name (Daniel, 10 Dec 2026:
+       "not easy to differentiate between different sections. They have different colors, but no different backgrounds … organized as
+       panels … catchy"). Every colour is blended from the lab's own theme colours, so the dark version follows; a browser without
+       color-mix keeps the plain colours on a plain ground */
+    '.cmd-tone--amber{--cmd-tone:var(--amber,#9A5B00)}.cmd-tone--green{--cmd-tone:var(--ok,#13856C)}.cmd-tone--teal{--cmd-tone:var(--teal,#0F6E8C)}',
+    '.cmd-tone--red{--cmd-tone:var(--bad,#B03A2E)}.cmd-tone--blue{--cmd-tone:var(--teal,#0F6E8C)}',
+    '.cmd-tone--ink{--cmd-tone:var(--ink,#16212C)}.cmd-tone--grey{--cmd-tone:var(--grey,#56636F)}.cmd-tone--pale{--cmd-tone:var(--grey,#56636F)}',
+    /* band: the panel's name; band-ink: its words; mark: a line's edge, its +, a button's dot; link: a joining word to write */
+    '[class*="cmd-tone--"]{--cmd-band:var(--cmd-tone,var(--amber,#9A5B00));--cmd-band-ink:var(--card,#fff);--cmd-mark:var(--cmd-tone,var(--amber,#9A5B00));',
+    '  --cmd-wash:var(--card-2,#F8FAFB);--cmd-edge:var(--line,#D5DCE3);--cmd-chip:var(--card-2,#F8FAFB)}',
+    '.cmd-tone--pale{--cmd-band:var(--card-2,#F8FAFB);--cmd-band-ink:var(--ink,#16212C)}',
+    '.cmd-tone--ink,.cmd-tone--grey,.cmd-tone--pale{--cmd-link:var(--amber,#9A5B00)}',
+    '@supports (color:color-mix(in srgb,red 50%,blue)){',
+    '  .cmd-tone--blue{--cmd-tone:color-mix(in srgb,var(--teal,#0F6E8C) 52%,var(--ink,#16212C))}',
+    '  [class*="cmd-tone--"]{--cmd-band:color-mix(in srgb,var(--cmd-tone,var(--amber,#9A5B00)) 88%,var(--ink,#16212C));',
+    '    --cmd-mark:color-mix(in srgb,var(--cmd-tone,var(--amber,#9A5B00)) 88%,var(--ink,#16212C));',
+    '    --cmd-wash:color-mix(in srgb,var(--cmd-tone,var(--amber,#9A5B00)) 9%,var(--card,#fff));',
+    '    --cmd-edge:color-mix(in srgb,var(--cmd-tone,var(--amber,#9A5B00)) 30%,var(--card,#fff));',
+    '    --cmd-chip:color-mix(in srgb,var(--cmd-tone,var(--amber,#9A5B00)) 13%,var(--card,#fff))}',
+    '  .cmd-tone--pale{--cmd-band:color-mix(in srgb,var(--grey,#56636F) 18%,var(--card,#fff));--cmd-wash:color-mix(in srgb,var(--grey,#56636F) 5%,var(--card,#fff))}',
+    '}',
+    /* the row of buttons at the top: one a kind, its colour as a dot; a press goes to that panel */
+    '.cmd-keys{display:flex;flex-wrap:wrap;gap:7px 7px;margin:0 0 16px}',
+    '@media (max-width:600px){.cmd-keys{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 -2px 12px}.cmd-keys::-webkit-scrollbar{display:none}.cmd-key{flex:none}}',
+    '.cmd-key{font:inherit;font-size:13px;font-weight:650;line-height:1.25;padding:5px 12px 5px 9px;border-radius:999px;cursor:pointer;color:var(--ink,#16212C);',
+    '  background:var(--cmd-chip,var(--card-2,#F8FAFB));border:1px solid var(--cmd-edge,var(--line,#D5DCE3));display:inline-flex;align-items:center;gap:6px}',
+    '.cmd-key::before{content:"";width:9px;height:9px;border-radius:50%;flex:none;background:var(--cmd-mark,var(--cmd-tone,var(--amber,#9A5B00)))}',
+    '.cmd-key:hover{border-color:var(--cmd-mark,var(--cmd-tone,var(--amber,#9A5B00)))}',
+    '.cmd-key:focus-visible{outline:2px solid var(--cmd-mark,var(--cmd-tone,var(--amber,#9A5B00)));outline-offset:2px}',
+    /* a panel: the band with its name, then its lines on its own tinted ground */
+    '.cmd-grp{margin:0 0 16px;border-radius:14px;overflow:hidden;background:var(--cmd-wash,var(--card-2,#F8FAFB));border:1px solid var(--cmd-edge,var(--line,#D5DCE3));scroll-margin-top:12px}',
+    '.cmd-grp>h3{margin:0;padding:10px 16px 9px;font-size:14px;line-height:1.35;letter-spacing:.02em;font-weight:700;text-transform:none;font-family:inherit;',
+    '  color:var(--cmd-band-ink,var(--card,#fff));background:var(--cmd-band,var(--cmd-tone,var(--amber,#9A5B00)))}',
+    '.cmd-grp__sub{font-weight:500}',
+    '.cmd-grp__rows{padding:10px 10px 2px}',
+    /* a line: white, its colour on the left, a round + that says it opens */
+    '.cmd-row{background:var(--card,#fff);border:1px solid var(--cmd-edge,var(--line,#D5DCE3));border-left:5px solid var(--cmd-mark,var(--cmd-tone,var(--amber,#9A5B00)));border-radius:10px;margin:0 0 8px;',
+    '  box-shadow:var(--shadow,0 1px 2px rgba(22,33,44,.06))}',
+    '.cmd-row:hover{box-shadow:var(--shadow-lg,0 6px 18px rgba(22,33,44,.10))}',
+    '.cmd-row.is-lit{outline:2px solid var(--cmd-mark,var(--cmd-tone,var(--amber,#9A5B00)));outline-offset:2px}',
+    '.cmd-row>summary{list-style:none;cursor:pointer;position:relative;padding:11px 50px 11px 14px;line-height:1.45}',
     '.cmd-row>summary::-webkit-details-marker{display:none}',
-    '.cmd-row>summary::after{content:"+";position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:700;line-height:1;color:var(--cmd-tone)}',
+    '.cmd-row>summary::after{content:"+";position:absolute;right:12px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;',
+    '  display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;line-height:1;color:var(--card,#fff);background:var(--cmd-mark,var(--cmd-tone,var(--amber,#9A5B00)))}',
     '.cmd-row[open]>summary::after{content:"−"}',
-    '.cmd-row>summary:focus-visible{outline:2px solid var(--cmd-tone);outline-offset:2px}',
-    '.cmd-row__ph{font-weight:700;color:var(--cmd-tone);color:color-mix(in srgb,var(--cmd-tone) 82%,var(--ink,#16212C))}',
+    '.cmd-row>summary:focus-visible{outline:2px solid var(--cmd-mark,var(--cmd-tone,var(--amber,#9A5B00)));outline-offset:2px;border-radius:9px}',
+    '.cmd-row__ph{font-weight:700;color:var(--ink,#16212C)}',
     '.cmd-row__g{color:var(--ink,#16212C)}',
-    '.cmd-row__in{padding:0 14px 10px 12px}',
+    '.cmd-row__in{padding:10px 16px 12px 14px;border-top:1px solid var(--cmd-edge,var(--line,#D5DCE3))}',
     '.cmd-row__also{margin:0 0 6px;font-size:13.5px;color:var(--grey,#56636F)}',
     '.cmd-row__m{margin:0 0 6px}',
-    '.cmd-row .cmd-frame{border-left-color:var(--cmd-tone);margin:0 0 6px;background:var(--card,#fff)}',
-    '.cmd-tone--amber{--cmd-tone:var(--amber,#9A5B00)}.cmd-tone--green{--cmd-tone:var(--ok,#13856C)}.cmd-tone--teal{--cmd-tone:var(--teal,#0F6E8C)}',
-    '.cmd-tone--ink{--cmd-tone:var(--ink,#16212C)}.cmd-tone--grey{--cmd-tone:var(--grey,#56636F)}',
+    '.cmd-row__in p{margin:0 0 7px}.cmd-row__in>:last-child{margin-bottom:0}',
+    '.cmd-row .cmd-frame{border-left-color:var(--cmd-mark,var(--cmd-tone,var(--amber,#9A5B00)));margin:0 0 6px;background:var(--cmd-wash,var(--card-2,#F8FAFB))}',
     '.cmd-more{margin:14px 0 0;font-size:14.5px}',
     '.cmd-more a{color:var(--amber,#9A5B00);font-weight:650}'
   ].join('\n');
@@ -289,14 +328,24 @@
       '<p class="cmd-row__m">' + esc(p.means) + '</p>' + frameHtml(p.frame) + egHtml(p.eg) + '</div></details>';
   }
   function listHtml() {
-    var order = D.panel || D.phrases.map(function (p) { return p.id; }), html = '';
+    var order = D.panel || D.phrases.map(function (p) { return p.id; }), html = '', keys = '';
     (D.groups || []).forEach(function (g) {
       var rows = order.map(function (id) { return byId[id]; }).filter(function (p) { return p && p.group === g.id; });
       if (!rows.length) return;
-      html += '<section class="cmd-grp cmd-tone--' + esc(g.tone) + '"><h3>' + esc(g.title) + (g.sub ? ' (' + esc(g.sub) + ')' : '') + '</h3>' + rows.map(rowHtml).join('') + '</section>';
+      keys += '<button type="button" class="cmd-key cmd-tone--' + esc(g.tone) + '" data-cmd-go="cmd-grp-' + esc(g.id) + '">' + esc(g.tab || g.title) + '</button>';
+      html += '<section class="cmd-grp cmd-tone--' + esc(g.tone) + '" id="cmd-grp-' + esc(g.id) + '"><h3>' + esc(g.title) +
+        (g.sub ? ' <span class="cmd-grp__sub">(' + esc(g.sub) + ')</span>' : '') + '</h3><div class="cmd-grp__rows">' + rows.map(rowHtml).join('') + '</div></section>';
     });
-    return html;
+    return '<nav class="cmd-keys" aria-label="Kinds of command phrase">' + keys + '</nav>' + html;
   }
+  /* a button at the top goes to its panel (gently, unless the computer asks for less motion) */
+  document.addEventListener('click', function (e) {
+    var k = e.target.closest && e.target.closest('.cmd-key'); if (!k) return;
+    var sec = document.getElementById(k.getAttribute('data-cmd-go')); if (!sec) return;
+    e.preventDefault();
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    sec.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  });
   function openRow(row) {
     if (!row) return;
     var lit = document.querySelectorAll('.cmd-row.is-lit'); for (var i = 0; i < lit.length; i++) lit[i].classList.remove('is-lit');
